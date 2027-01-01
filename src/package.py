@@ -16,8 +16,9 @@ items+= [('Resource/Common/Database/FontConfig_en-EN.txt',None),
 orig=[]
 for rel,o in items:
     dst=M+'/files/'+rel; os.makedirs(os.path.dirname(dst),exist_ok=True)
-    # launcher: dùng bản EN sạch (bản trong game có thể đã bị mod playbtn vá)
-    shutil.copy2('D:/game/_jf_work/modtool/launcher_en.exe' if rel=='启动器.exe' else G+'/'+rel,dst)
+    # launcher / server.jar: dùng bản EN sạch (bản trong game có thể đã bị mod playbtn / invfix vá)
+    CLEAN={'启动器.exe':'D:/game/_jf_work/modtool/launcher_en.exe','bin32/ser/app/server.jar':'D:/game/_jf_work/server_en2.jar'}
+    shutil.copy2(CLEAN.get(rel,G+'/'+rel),dst)
     if o: orig.append(rel+'|'+md5(o))
 open(M+'/originals.txt','w',encoding='utf-8').write('\n'.join(orig)+'\n')
 shutil.copy2('en.db',M+'/data.db'); shutil.copy2('icon_engsub.png',M+'/icon.png')
@@ -25,7 +26,7 @@ open(M+'/mod.ini','w',encoding='utf-8').write('''name=English Subtitles
 desc=English translation for game client, launcher, server and Cash Shop.
 tag=Mod
 order=1
-version=1.0.0
+version=1.0.1
 icon=icon.png
 db=bin32/ser/data/jfzr.db
 game_md5=%s
