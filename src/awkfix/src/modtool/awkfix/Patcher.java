@@ -57,7 +57,7 @@ public final class Patcher {
       return write(cn);
    }
 
-   /** Growth.notifyReward(ctx, s, quest): trước mỗi RETURN -> AwkFix.afterReward(ctx, s, quest). */
+   /** Growth.notifyReward(ctx, s, quest): đầu hàm -> AwkFix.beginReward(s); trước mỗi RETURN -> AwkFix.afterReward(ctx, s, quest). */
    static byte[] patchGrowth(byte[] b) {
       ClassNode cn = node(b);
       int hits = 0;
@@ -79,10 +79,34 @@ public final class Patcher {
             m.instructions.insertBefore(n, r);
             hits++;
          }
+         // đầu hàm: AwkFix.beginReward(s)
+         InsnList b0 = new InsnList();
+         b0.add(new VarInsnNode(Opcodes.ALOAD, 1));
+         b0.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FIXN, "beginReward", "(Lorg/jfzr/session/Session;)V", false));
+         m.instructions.insert(b0);
          m.maxStack = Math.max(m.maxStack, 3);
       }
       if (hits < 1) {
          throw new IllegalStateException("Growth.notifyReward not found");
+      }
+      // Growth.send(ctx, s, type, value, old): đầu hàm -> AwkFix.state(s, type, value)
+      int sends = 0;
+      for (MethodNode m : cn.methods) {
+         if (!m.name.equals("send") || !m.desc.equals("(Lorg/jfzr/game/GameContext;Lorg/jfzr/session/Session;IJJ)V")
+            || (m.access & Opcodes.ACC_STATIC) == 0) {
+            continue;
+         }
+         InsnList r = new InsnList();
+         r.add(new VarInsnNode(Opcodes.ALOAD, 1));
+         r.add(new VarInsnNode(Opcodes.ILOAD, 2));
+         r.add(new VarInsnNode(Opcodes.LLOAD, 3));
+         r.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FIXN, "state", "(Lorg/jfzr/session/Session;IJ)V", false));
+         m.instructions.insert(r);
+         m.maxStack = Math.max(m.maxStack, 4);
+         sends++;
+      }
+      if (sends != 1) {
+         throw new IllegalStateException("Growth.send not found");
       }
       return write(cn);
    }

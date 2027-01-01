@@ -90,7 +90,7 @@ public final class AwkFix {
     */
    public static void afterReward(GameContext ctx, Session s, String quest) {
       try {
-         if (ctx == null || s == null || !GUIDE.containsKey(quest) || !s.villageEntry() || s.characterId() <= 0) {
+         if (ctx == null || s == null || AWAKENED.remove(s) == null || !s.villageEntry() || s.characterId() <= 0) {
             return;
          }
          String town = s.currentStage();
@@ -99,11 +99,28 @@ public final class AwkFix {
          if (town == null || sector == null || pos == null || pos.length < 3) {
             return;
          }
-         OvercomeGuide.Target t = new OvercomeGuide.Target(town, town, "", GUIDE.get(quest), sector, pos[0], pos[2]);
+         OvercomeGuide.Target t = new OvercomeGuide.Target(town, town, "", GUIDE.getOrDefault(quest, ""), sector, pos[0], pos[2]);
          OvercomeGuide.travel(ctx, s, t);
          System.out.println("[awkfix] char=" + s.characterId() + " awakened -> reload " + town + "/" + sector);
       } catch (Throwable e) {
          System.err.println("[awkfix] afterReward " + e);
+      }
+   }
+
+   /** Phiên vừa được server gửi trạng thái thức tỉnh (IS_AWAKEN=28 / IsOvercome=58) trong lượt trả quest hiện tại. */
+   private static final Map<Session, Boolean> AWAKENED = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+   /** Đầu Growth.notifyReward: xoá dấu của lượt trước. */
+   public static void beginReward(Session s) {
+      if (s != null) {
+         AWAKENED.remove(s);
+      }
+   }
+
+   /** Đầu Growth.send(ctx, s, type, value, old): ghi nhận khi trạng thái thức tỉnh 1/2 được bật. */
+   public static void state(Session s, int type, long value) {
+      if (s != null && (type == 28 || type == 58) && value > 0L) {
+         AWAKENED.put(s, Boolean.TRUE);
       }
    }
 

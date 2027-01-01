@@ -178,10 +178,10 @@ if os.path.exists(AW): shutil.rmtree(AW)
 os.makedirs(AW)
 for f in ['AwkFixPatch.exe','icon.png']: shutil.copy2(SRC+'/'+f, AW+'/'+f)
 open(AW+'/mod.ini','w',encoding='utf-8').write('''name=Fix awk
-desc=Server: the "Approach the NPC" button of the "Awakening quest available!" popup now teleports you to Tuval in Opportunity Bay, and the Awakening skills unlock right after the quest is turned in (no relog needed). Close the server before Start.
+desc=Server: the "Approach the NPC" button of the "Awakening quest available!" popup now teleports you to Tuval in Opportunity Bay, and the Awakening / Second Awakening skills unlock right after the final quest is turned in (no relog needed). Close the server before Start.
 tag=Fix
 order=7
-version=1.0.1
+version=1.0.2
 icon=icon.png
 hook=AwkFixPatch.exe
 min_tool=1.3.1
