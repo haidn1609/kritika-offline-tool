@@ -1,16 +1,19 @@
-# Icon mod Play button: nền gradient xanh lá -> tím, nút play + chấm trạng thái
-import sys; sys.path.insert(0,'D:/game/_jf_work/modtool')
-from PIL import Image, ImageDraw
+# Icon mod Play button: giống nút Play của launcher (gradient #60DECA -> #A4F7D2, tam giác + chữ Play màu tối)
+import sys
+from PIL import Image, ImageDraw, ImageFont
 S=512
-def grad(w,h,c1,c2):
-    im=Image.new('RGB',(w,h)); px=im.load()
-    for y in range(h):
-        for x in range(w):
-            t=(x+y)/(w+h); px[x,y]=tuple(int(c1[i]+(c2[i]-c1[i])*t) for i in range(3))
-    return im
-im=grad(S,S,(56,200,170),(110,90,240)).convert('RGBA'); d=ImageDraw.Draw(im)
-d.rounded_rectangle((86,150,426,362),radius=60,fill=(255,255,255,245))
-d.polygon([(206,196),(206,316),(310,256)],fill=(64,70,120))
-d.ellipse((350,300,450,400),fill=(255,90,90),outline=(255,255,255),width=14)
-d.rectangle((376,344,424,356),fill=(255,255,255))
+im=Image.new('RGB',(S,S)); px=im.load()
+c1,c2=(0x60,0xDE,0xCA),(0xA4,0xF7,0xD2)
+for y in range(S):
+    for x in range(S):
+        t=min(1,max(0,(x+y*0.4)/(S*1.4))); px[x,y]=tuple(int(c1[i]+(c2[i]-c1[i])*t) for i in range(3))
+im=im.convert('RGBA'); d=ImageDraw.Draw(im)
+f=None
+for fn in ['C:/Windows/Fonts/msyhbd.ttc','C:/Windows/Fonts/segoeuib.ttf','C:/Windows/Fonts/arialbd.ttf']:
+    try: f=ImageFont.truetype(fn,118); break
+    except Exception: pass
+txt='Play'; bb=d.textbbox((0,0),txt,font=f); tw,th=bb[2]-bb[0],bb[3]-bb[1]
+tri=78; gap=34; total=tri*0.82+gap+tw; x0=(S-total)/2; cy=S/2
+d.polygon([(x0,cy-tri/2),(x0,cy+tri/2),(x0+tri*0.82,cy)],fill=(0x0E,0x35,0x38))
+d.text((x0+tri*0.82+gap-bb[0], cy-th/2-bb[1]), txt, font=f, fill=(0x08,0x24,0x29))
 im.save(sys.argv[1]); print('icon ok')
