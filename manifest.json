@@ -7,6 +7,19 @@
   },
   "mods": [
     {
+      "id": "awkfix",
+      "name": "Fix awk",
+      "desc": "Server: the \"Approach the NPC\" button of the \"Awakening quest available!\" popup now teleports you to Tuval in Opportunity Bay, and the Awakening skills unlock right after the quest is turned in (no relog needed). Close the server before Start.",
+      "tag": "Fix",
+      "order": 7,
+      "version": "1.0.1",
+      "min_tool": "1.3.1",
+      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/awkfix-1.0.1.zip",
+      "md5": "c8981e4dde8a514578e87a7c74fe696b",
+      "size": 196738,
+      "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/awkfix.png"
+    },
+    {
       "id": "classfix",
       "name": "Fix class changer",
       "desc": "Server: the class change training quests now run for every class (Swordswoman, Reaper and Prodigy trainers no longer freeze) - the trainer's demonstration NPCs are allowed to spawn. Close the server before Start.",

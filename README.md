@@ -18,6 +18,7 @@ The tool checks this repository on start-up (`manifest.json`) and offers to inst
 3. Run `python publish.py "release notes"`, then commit and push.
 
 ## Mods
+- **Fix awk** v1.0.1 — Server: the "Approach the NPC" button of the "Awakening quest available!" popup now teleports you to Tuval in Opportunity Bay, and the Awakening skills unlock right after the quest is turned in (no relog needed). Close the server before Start.
 - **Fix class changer** v1.0.1 — Server: the class change training quests now run for every class (Swordswoman, Reaper and Prodigy trainers no longer freeze) - the trainer's demonstration NPCs are allowed to spawn. Close the server before Start.
 - **Cogwheel's Gear Labyrinth** v1.0.3 — Server: adds the "Cogwheel's Gear Labyrinth" channel (Lv 15+). Switching to it takes you to the Neverway camp with its own maps, NPCs and unlock quests. Close the server before Start.
 - **English Subtitles** v1.0.1 — English translation for game client, launcher, server and Cash Shop.
