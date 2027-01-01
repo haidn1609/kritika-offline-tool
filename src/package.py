@@ -15,7 +15,9 @@ items+= [('Resource/Common/Database/FontConfig_en-EN.txt',None),
          ('启动器.exe',B+'/启动器.exe'),('必读.txt',B+'/必读.txt')]
 orig=[]
 for rel,o in items:
-    dst=M+'/files/'+rel; os.makedirs(os.path.dirname(dst),exist_ok=True); shutil.copy2(G+'/'+rel,dst)
+    dst=M+'/files/'+rel; os.makedirs(os.path.dirname(dst),exist_ok=True)
+    # launcher: dùng bản EN sạch (bản trong game có thể đã bị mod playbtn vá)
+    shutil.copy2('D:/game/_jf_work/modtool/launcher_en.exe' if rel=='启动器.exe' else G+'/'+rel,dst)
     if o: orig.append(rel+'|'+md5(o))
 open(M+'/originals.txt','w',encoding='utf-8').write('\n'.join(orig)+'\n')
 shutil.copy2('en.db',M+'/data.db'); shutil.copy2('icon_engsub.png',M+'/icon.png')
