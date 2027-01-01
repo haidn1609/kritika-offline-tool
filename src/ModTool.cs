@@ -170,7 +170,7 @@ namespace ModTool
     // ---------- Cập nhật online (manifest.json trên GitHub) ----------
     static class Updater
     {
-        public const string ToolVersion = "1.3.0";
+        public const string ToolVersion = "1.3.1";
         public const string DefaultManifest = "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/manifest.json";
         public static string ManifestUrl(string toolDir)
         {   // có thể ghi đè bằng update.ini (url=...) cạnh exe
@@ -445,12 +445,39 @@ namespace ModTool
                 return o.Trim();
             }
         }
-        // Vá lại các mod hook đang cài (vd. sau khi mod khác thay file launcher). Bản vá tự bỏ qua nếu đã vá.
-        public static void ReapplyHooks(string game, IEnumerable<ModInfo> mods)
+        // Các mod hook đang cài trong game: ưu tiên bản mod hiện có trong tool, nếu không có thì dùng bản sao pkg lúc cài
+        static List<ModInfo> AppliedHookMods(string game, string toolDir)
         {
-            foreach (var m in mods)
-                if (m.Hook.Length > 0 && !m.RemoteOnly && IsApplied(game, m))
-                    try { RunHook(game, m, "apply"); } catch { }
+            var res = new List<ModInfo>(); string root = Path.Combine(game, ".modtool");
+            if (!Directory.Exists(root)) return res;
+            var local = LocalMods(toolDir);
+            foreach (var st in Directory.GetDirectories(root))
+            {
+                if (!File.Exists(Path.Combine(st, "applied.txt"))) continue;
+                string id = Path.GetFileName(st);
+                var lm = local.FirstOrDefault(x => x.Id.Equals(id, StringComparison.OrdinalIgnoreCase) && x.Hook.Length > 0);
+                var snap = ModInfo.Load(Path.Combine(st, "pkg"));
+                if (snap != null) snap.Id = id;
+                var m = lm ?? (snap != null && snap.Hook.Length > 0 ? snap : null);
+                if (m != null) res.Add(m);
+            }
+            return res;
+        }
+        public static List<ModInfo> LocalMods(string toolDir)
+        {
+            var res = new List<ModInfo>(); string md = Path.Combine(toolDir, "mods");
+            if (Directory.Exists(md))
+                foreach (var d in Directory.GetDirectories(md)) { var nm = Path.GetFileName(d); if (nm.StartsWith(".") || nm.EndsWith(".new")) continue; var m = ModInfo.Load(d); if (m != null) res.Add(m); }
+            return res;
+        }
+        // Bọc mọi thao tác cài/gỡ: gỡ tạm bản vá của các mod hook -> làm việc -> vá lại.
+        // Nhờ vậy bản sao lưu của mod khác luôn là file sạch, gỡ theo thứ tự nào cũng không còn sót bản vá.
+        public static void WithHooks(string game, string toolDir, Action work)
+        {
+            if (game == null) { work(); return; }
+            foreach (var m in AppliedHookMods(game, toolDir)) RunHook(game, m, "revert");
+            try { work(); }
+            finally { foreach (var m in AppliedHookMods(game, toolDir)) try { RunHook(game, m, "apply"); } catch { } }
         }
 
         static void RunDb(string game, ModInfo m, string script, Action<string, int> progress)
@@ -773,7 +800,7 @@ namespace ModTool
             if (MessageBox.Show(this, "Install these updates?\n\n" + string.Join("\n", lines) + (tool ? "\n\nThe tool will restart afterwards." : ""), "Update", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
             if (touchGame && !CheckRunning()) return;
             string game = gameOk ? Game : null, td = toolDir;
-            RunBusy("Updating...", p =>
+            RunBusy("Updating...", p => Installer.WithHooks(game, td, () =>
             {
                 foreach (var f in files) { p("Updating " + Updater.Str(f, "path"), 0); Updater.SyncFile(td, f); }
                 foreach (var m0 in upd)
@@ -795,8 +822,7 @@ namespace ModTool
                     if (game != null && Installer.IsApplied(game, m)) Installer.Rollback(game, m, (s2, n) => p(m.Name + ": " + s2, n));
                     if (Directory.Exists(m.Dir)) Directory.Delete(m.Dir, true);
                 }
-                if (game != null) Installer.ReapplyHooks(game, LocalMods(td));
-            }, tool ? null : "Update completed.", tool ? (Action)(() => UpdateTool(false)) : null);
+            }), tool ? null : "Update completed.", tool ? (Action)(() => UpdateTool(false)) : null);
         }
 
         void UpdateTool(bool ask)
@@ -827,14 +853,7 @@ namespace ModTool
             th.IsBackground = true; th.Start();
         }
 
-        // Đọc lại danh sách mod trên đĩa (dùng trong luồng nền)
-        static List<ModInfo> LocalMods(string toolDir)
-        {
-            var res = new List<ModInfo>(); string md = Path.Combine(toolDir, "mods");
-            if (Directory.Exists(md))
-                foreach (var d in Directory.GetDirectories(md)) { var nm = Path.GetFileName(d); if (nm.StartsWith(".") || nm.EndsWith(".new")) continue; var m = ModInfo.Load(d); if (m != null) res.Add(m); }
-            return res;
-        }
+        static List<ModInfo> LocalMods(string toolDir) { return Installer.LocalMods(toolDir); }
 
         void LoadMods()
         {
@@ -1044,7 +1063,7 @@ namespace ModTool
             if (MessageBox.Show(this, "Restore the original game files for:\n\n" + string.Join("\n", target.Select(m => "• " + m.Name)), "Roll Back", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
             string game = Game;
             string td = toolDir;
-            RunBusy("Rolling back...", p => { foreach (var m in target) Installer.Rollback(game, m, (s, n) => p(m.Name + ": " + s, n)); Installer.ReapplyHooks(game, LocalMods(td)); }, "Original files restored.");
+            RunBusy("Rolling back...", p => Installer.WithHooks(game, td, () => { foreach (var m in target) Installer.Rollback(game, m, (s, n) => p(m.Name + ": " + s, n)); }), "Original files restored.");
         }
 
         void StartGame()
@@ -1058,7 +1077,7 @@ namespace ModTool
                   + (Installer.IsApplied(Game, c.Mod) ? " (update)" : " (install)")));
             if (MessageBox.Show(this, "These changes will be applied to\n" + Game + ":\n\n" + string.Join("\n", lines) + "\n\nOriginal files are backed up and can be restored with Roll Back.", "Start", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
             string game = Game, td = toolDir;
-            RunBusy("Applying mods...", p =>
+            RunBusy("Applying mods...", p => Installer.WithHooks(game, td, () =>
             {
                 foreach (var c in ch)
                 {
@@ -1069,8 +1088,7 @@ namespace ModTool
                     if (tmp != null) m = Updater.SwapModPackage(td, m, tmp);
                     Installer.Apply(game, m, pp);
                 }
-                Installer.ReapplyHooks(game, LocalMods(td));
-            }, "Done! Enabled mods have been applied.\nYou can now start the game from the launcher.");
+            }), "Done! Enabled mods have been applied.\nYou can now start the game from the launcher.");
         }
 
         void LoadSettings()
@@ -1273,7 +1291,8 @@ namespace ModTool
                 {
                     var m = ModInfo.Load(Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "mods", args[2]));
                     Action<string, int> pr = (t, n) => File.AppendAllText(log, n + "% " + t + "\r\n");
-                    if (args[0] == "--apply") Installer.Apply(args[1], m, pr); else Installer.Rollback(args[1], m, pr);
+                    string td = Path.GetDirectoryName(Application.ExecutablePath);
+                    Installer.WithHooks(args[1], td, () => { if (args[0] == "--apply") Installer.Apply(args[1], m, pr); else Installer.Rollback(args[1], m, pr); });
                     File.AppendAllText(log, "OK\r\n"); return 0;
                 }
                 catch (Exception ex) { File.AppendAllText(log, "ERROR " + ex + "\r\n"); return 1; }

@@ -15,10 +15,21 @@ static class P
         if (a.Length < 2) { Console.WriteLine("usage: apply|revert|status <launcher.exe>"); return 2; }
         try
         {
-            string path = a[1];
-            if (Directory.Exists(path)) path = Path.Combine(path, "\u542F\u52A8\u5668.exe");   // thư mục game -> 启动器.exe
+            string path = a[1], data = null;
+            if (Directory.Exists(path))
+            {   // thư mục game -> 启动器.exe; giữ bản gốc ở <game>\.modtool\playbtn\hook để gỡ trả đúng từng byte
+                data = Path.Combine(path, ".modtool", "playbtn", "hook");
+                path = Path.Combine(path, "\u542F\u52A8\u5668.exe");
+            }
             if (!File.Exists(path)) { Console.WriteLine("ERR: launcher not found: " + path); return 4; }
-            var mod = ModuleDefMD.Load(File.ReadAllBytes(path));
+            byte[] raw = File.ReadAllBytes(path);
+            if (a[0] == "revert" && data != null && File.Exists(Path.Combine(data, "orig.bin")) && File.Exists(Path.Combine(data, "patched.md5"))
+                && File.ReadAllText(Path.Combine(data, "patched.md5")).Trim() == Md5(raw))
+            {   // file vẫn đúng là bản do mình vá ra -> trả lại bản gốc nguyên vẹn
+                File.Copy(Path.Combine(data, "orig.bin"), path, true); Directory.Delete(data, true);
+                Console.WriteLine("OK revert (restored original)"); return 0;
+            }
+            var mod = ModuleDefMD.Load(raw);
             var t = mod.GetTypes().FirstOrDefault(x => x.Methods.Any(m => m.Name == "UpdateControls") && x.Fields.Any(f => f.Name == "play"));
             if (t == null) { Console.WriteLine("ERR: UpdateControls/play not found"); return 3; }
             var upd = t.Methods.First(m => m.Name == "UpdateControls");
@@ -63,11 +74,18 @@ static class P
             mod.Write(tmp, opt);
             mod.Dispose();
             File.Copy(tmp, path, true); File.Delete(tmp);
+            if (data != null)
+            {
+                if (a[0] == "apply") { Directory.CreateDirectory(data); File.WriteAllBytes(Path.Combine(data, "orig.bin"), raw); File.WriteAllText(Path.Combine(data, "patched.md5"), Md5(File.ReadAllBytes(path))); }
+                else if (Directory.Exists(data)) Directory.Delete(data, true);
+            }
             Console.WriteLine("OK " + a[0]);
             return 0;
         }
         catch (Exception ex) { Console.WriteLine("ERR: " + ex.Message); return 1; }
     }
+
+    static string Md5(byte[] b) { using (var h = System.Security.Cryptography.MD5.Create()) return BitConverter.ToString(h.ComputeHash(b)).Replace("-", "").ToLowerInvariant(); }
 
     // Các lệnh nhảy/handler đang trỏ tới 'from' chuyển sang 'to'
     static void Retarget(CilBody body, Instruction from, Instruction to)

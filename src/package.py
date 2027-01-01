@@ -100,9 +100,9 @@ open(PB+'/mod.ini','w',encoding='utf-8').write('''name=Changer status play btn
 desc=Launcher: the Play button is disabled and shows "Game running" while JFZR.exe is running.
 tag=Launcher
 order=2
-version=1.0.0
+version=1.0.1
 icon=icon.png
 hook=PlayBtnPatch.exe
-min_tool=1.3.0
+min_tool=1.3.1
 ''')
 print('playbtn mod ok')
