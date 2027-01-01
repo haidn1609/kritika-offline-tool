@@ -1,0 +1,23 @@
+# Kritika Offline Mod Tool
+
+Mod tool for the **jifeng** Kritika offline package.
+
+## Download
+Download **[ModTool.exe](https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/tool/ModTool.exe)** (Windows 10/11) and run it — mods are downloaded automatically.
+
+1. Close the game, launcher (`启动器.exe`) and server.
+2. Run `ModTool.exe`, choose your game folder (the folder containing `bin32` and `Resource`, e.g. `D:\game\jifeng`).
+3. Turn on the mods you want and click **Start** to apply them, then open the game with the launcher.
+4. **Roll Back** restores the original files (backups are kept in `<game folder>\.modtool`).
+
+The tool checks this repository on start-up (`manifest.json`) and offers to install new tool versions, new/updated mods and fixes, and removes discontinued mods.
+
+## Publishing an update (maintainer)
+1. Edit the mod in `tool/mods/<id>` and raise `version=` in its `mod.ini` (or raise `ToolVersion` in `src/ModTool.cs` and rebuild).
+2. To discontinue a mod, add its id to `removed.txt`.
+3. Run `python publish.py "release notes"`, then commit and push.
+
+## Mods
+- **English Subtitles** v1.0.0 — English translation for game client, launcher, server and Cash Shop.
+
+Current tool version: **v1.2.0**

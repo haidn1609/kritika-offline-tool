@@ -1,0 +1,90 @@
+# Đóng gói ModTool + mod EngSub vào D:\game\jifeng\tool
+import os,shutil,hashlib,sys,subprocess;sys.stdout.reconfigure(encoding='utf-8')
+G='D:/game/jifeng'; B='D:/game/_jf_work/backup'; OUT='D:/game/jifeng/tool'; M=OUT+'/mods/engsub'
+def md5(p): return hashlib.md5(open(p,'rb').read()).hexdigest()
+if os.path.exists(M): shutil.rmtree(M)
+os.makedirs(M+'/files',exist_ok=True)
+# (đường dẫn trong game, bản gốc để kiểm tra)
+items=[]
+for f in sorted(os.listdir(B+'/GuideBook')): items.append(('Resource/AppleMain/GuideBook/'+f, B+'/GuideBook/'+f))
+for f in sorted(os.listdir(B+'/UI2')): items.append(('Resource/AppleMain/UI2/'+f, B+'/UI2/'+f))
+for f in sorted(os.listdir(B+'/Database')): items.append(('Resource/Common/Database/'+f, B+'/Database/'+f))
+items+= [('Resource/Common/Database/FontConfig_en-EN.txt',None),
+         ('bin32/JFZRLauncher.exe',B+'/bin32/JFZRLauncher.exe'),
+         ('bin32/ser/app/server.jar',B+'/server.jar'),
+         ('启动器.exe',B+'/启动器.exe'),('必读.txt',B+'/必读.txt')]
+orig=[]
+for rel,o in items:
+    dst=M+'/files/'+rel; os.makedirs(os.path.dirname(dst),exist_ok=True); shutil.copy2(G+'/'+rel,dst)
+    if o: orig.append(rel+'|'+md5(o))
+open(M+'/originals.txt','w',encoding='utf-8').write('\n'.join(orig)+'\n')
+shutil.copy2('en.db',M+'/data.db'); shutil.copy2('icon_engsub.png',M+'/icon.png')
+open(M+'/mod.ini','w',encoding='utf-8').write('''name=English Subtitles
+desc=English translation for game client, launcher, server and Cash Shop.
+tag=Mod
+order=1
+version=1.0.0
+icon=icon.png
+db=bin32/ser/data/jfzr.db
+game_md5=%s
+game_version=1.6.0.0
+''' % md5(G+'/bin32/JFZR.exe'))
+LOC='  </publisher_tencent>\n  <locale>\n    <languageCode value="en-EN" />\n    <localefilename value="database/fontconfig.txt" />\n  </locale>'
+P=[('bin32/systemconfig.xml;bin32/systemconfig.live.xml;bin32/systemconfig.localtest.xml;bin32/systemconfig.launcher.xml','  </publisher_tencent>\n  <antihacking>',LOC+'\n  <antihacking>'),
+   ('bin32/systemconfig.xml;bin32/systemconfig.live.xml;bin32/systemconfig.localtest.xml;bin32/systemconfig.launcher.xml','<title value="疾风之刃" />','<title value="Kritika Online" />'),
+   ('bin32/WorldList.live.xml','value="疾风之刃"','value="Kritika Online"'),
+   ('bin32/WorldList.xml;bin32/worldlist.localtest.xml;bin32/option.xml','value="一区 完美世界"','value="Server 1 - Perfect World"'),
+   ('bin32/run-live.bat','start "疾风之刃"','start "Kritika Online"'),
+   ('bin32/ser/config.properties','world.name=一区 完美世界','world.name=Server 1 - Perfect World')]
+with open(M+'/patches.txt','w',encoding='utf-8') as f:
+    f.write('# Thay chuỗi trong file cấu hình (tự đảo ngược khi Roll Back)\n')
+    for fs,a,b in P: f.write('@file %s\n@find\n%s\n@replace\n%s\n@end\n\n'%(fs,a,b))
+TEST="""(source = 'GenericTest' OR product_id LIKE 'Test\\_%' ESCAPE '\\' OR item_id LIKE 'Test\\_%' ESCAPE '\\'
+  OR item_row_id IN (SELECT row_id FROM ItemInfo WHERE src_file LIKE '%Test\\_%' ESCAPE '\\'))"""
+open(M+'/apply.sql','w',encoding='utf-8').write(f"""-- EngSub: dữ liệu tiếng Anh trong jfzr.db (src = data.db của mod)
+CREATE TABLE IF NOT EXISTS modtool_engsub_cash AS SELECT id, product_name, on_shelf FROM cash_product;
+CREATE TABLE IF NOT EXISTS modtool_engsub_dpp AS SELECT oid_product, product_name FROM direct_purchase_product;
+CREATE TABLE IF NOT EXISTS modtool_engsub_gwp AS SELECT window, pkg, name, memo FROM gift_window_package;
+CREATE TABLE IF NOT EXISTS modtool_engsub_lc AS SELECT id, title FROM login_channel;
+CREATE TABLE IF NOT EXISTS text_en(key TEXT PRIMARY KEY, en TEXT NOT NULL) WITHOUT ROWID;
+INSERT OR REPLACE INTO text_en(key, en) SELECT key, en FROM src.text_en;
+UPDATE cash_product SET product_name = (SELECT t.en FROM ItemInfo i JOIN text_en t ON t.key = i.Name WHERE i.row_id = cash_product.item_row_id)
+ WHERE EXISTS (SELECT 1 FROM ItemInfo i JOIN text_en t ON t.key = i.Name WHERE i.row_id = cash_product.item_row_id AND t.en <> '');
+UPDATE cash_product SET on_shelf = 0 WHERE on_shelf = 1 AND {TEST};
+UPDATE direct_purchase_product SET product_name = (SELECT en FROM src.name_map WHERE zh = product_name) WHERE product_name IN (SELECT zh FROM src.name_map);
+UPDATE gift_window_package SET name = (SELECT en FROM src.name_map WHERE zh = name) WHERE name IN (SELECT zh FROM src.name_map);
+UPDATE gift_window_package SET memo = (SELECT en FROM src.name_map WHERE zh = memo) WHERE memo IN (SELECT zh FROM src.name_map);
+UPDATE login_channel SET title = (SELECT en FROM src.name_map WHERE zh = title) WHERE title IN (SELECT zh FROM src.name_map);
+""")
+open(M+'/rollback.sql','w',encoding='utf-8').write("""-- EngSub: khôi phục dữ liệu gốc
+UPDATE cash_product SET product_name = (SELECT b.product_name FROM modtool_engsub_cash b WHERE b.id = cash_product.id),
+  on_shelf = (SELECT b.on_shelf FROM modtool_engsub_cash b WHERE b.id = cash_product.id)
+ WHERE id IN (SELECT id FROM modtool_engsub_cash);
+UPDATE direct_purchase_product SET product_name = (SELECT b.product_name FROM modtool_engsub_dpp b WHERE b.oid_product = direct_purchase_product.oid_product)
+ WHERE oid_product IN (SELECT oid_product FROM modtool_engsub_dpp);
+UPDATE gift_window_package SET name = (SELECT b.name FROM modtool_engsub_gwp b WHERE b.window = gift_window_package.window AND b.pkg = gift_window_package.pkg),
+  memo = (SELECT b.memo FROM modtool_engsub_gwp b WHERE b.window = gift_window_package.window AND b.pkg = gift_window_package.pkg)
+ WHERE EXISTS (SELECT 1 FROM modtool_engsub_gwp b WHERE b.window = gift_window_package.window AND b.pkg = gift_window_package.pkg);
+UPDATE login_channel SET title = (SELECT b.title FROM modtool_engsub_lc b WHERE b.id = login_channel.id) WHERE id IN (SELECT id FROM modtool_engsub_lc);
+DROP TABLE IF EXISTS text_en;
+DROP TABLE IF EXISTS modtool_engsub_cash;
+DROP TABLE IF EXISTS modtool_engsub_dpp;
+DROP TABLE IF EXISTS modtool_engsub_gwp;
+DROP TABLE IF EXISTS modtool_engsub_lc;
+""")
+shutil.copy2('ModTool.exe',OUT+'/ModTool.exe')
+open(OUT+'/README.txt','w',encoding='utf-8').write('''Mod Tool for jifeng (Kritika)
+
+1. Close the game, launcher (启动器.exe) and server.
+2. Run ModTool.exe.
+3. Choose your game folder (the folder containing bin32 and Resource), e.g. D:\\game\\jifeng
+4. Turn on the mods you want (turn off = remove), then click "Start" to apply them.
+5. Open the game with the launcher (启动器.exe) as usual.
+
+"Roll Back" restores the original files. Backups are stored in <game folder>\\.modtool
+The tool checks for updates (tool, mods, fixes) on start-up. Click "Update now" on the
+yellow bar to install them.
+Requires Windows 10/11 (.NET Framework 4.x is built in).
+''')
+tot=sum(os.path.getsize(os.path.join(d,f)) for d,_,fs in os.walk(OUT) for f in fs)
+print(len(items),'files; tool size %.1f MB'%(tot/1e6))

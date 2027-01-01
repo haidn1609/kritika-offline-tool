@@ -1,0 +1,30 @@
+{
+  "tool": {
+    "version": "1.2.0",
+    "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/tool/ModTool.exe",
+    "md5": "618250529adbc9d5b3c15060aff3a2d4",
+    "notes": "Start applies enabled mods; progress bar; full online update"
+  },
+  "mods": [
+    {
+      "id": "engsub",
+      "name": "English Subtitles",
+      "desc": "English translation for game client, launcher, server and Cash Shop.",
+      "tag": "Mod",
+      "order": 1,
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/engsub-1.0.0.zip",
+      "md5": "786f2b5f79c1b70ba9195d1249977cfe",
+      "size": 30183208,
+      "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/engsub.png"
+    }
+  ],
+  "removed": [],
+  "files": [
+    {
+      "path": "README.txt",
+      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/tool/README.txt",
+      "md5": "a75d2be883e5862d4f4dc10aec191368"
+    }
+  ]
+}
