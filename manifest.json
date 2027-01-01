@@ -3,7 +3,7 @@
     "version": "1.3.1",
     "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/tool/ModTool.exe",
     "md5": "16ffbc364fec3cf7a5a9e586a9ea5d57",
-    "notes": "English Subtitles 1.0.1: translated remaining Chinese server messages"
+    "notes": ""
   },
   "mods": [
     {
@@ -25,12 +25,25 @@
       "desc": "Server: expanded inventory rows (level or cash) work immediately, and switching characters no longer shows another character's items. Close the server before Start.",
       "tag": "Fix",
       "order": 3,
-      "version": "1.0.0",
+      "version": "1.0.1",
       "min_tool": "1.3.1",
-      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/invfix-1.0.0.zip",
-      "md5": "b0bf03dc207ba172d66aa5cb5ced25eb",
-      "size": 189611,
+      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/invfix-1.0.1.zip",
+      "md5": "5b9a8f416948f75d1e57d567575565ee",
+      "size": 192393,
       "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/invfix.png"
+    },
+    {
+      "id": "petfix",
+      "name": "Fix pet",
+      "desc": "Server: both equipped pets appear (village and dungeon) and get their skills back (summon skill with normal cooldown, passive EXP bonus, auto-loot ON/OFF toggle in the pet panel). Close the server before Start.",
+      "tag": "Fix",
+      "order": 4,
+      "version": "1.0.6",
+      "min_tool": "1.3.1",
+      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/petfix-1.0.6.zip",
+      "md5": "8b7e150d3636eebbec76ec7fd342451d",
+      "size": 200138,
+      "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/petfix.png"
     },
     {
       "id": "playbtn",

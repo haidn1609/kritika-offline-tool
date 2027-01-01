@@ -117,9 +117,25 @@ open(IF+'/mod.ini','w',encoding='utf-8').write('''name=Fix expand inventory
 desc=Server: expanded inventory rows (level or cash) work immediately, and switching characters no longer shows another character's items. Close the server before Start.
 tag=Fix
 order=3
-version=1.0.0
+version=1.0.1
 icon=icon.png
 hook=InvFixPatch.exe
 min_tool=1.3.1
 ''')
 print('invfix mod ok')
+
+# ---- Mod 4: Fix pet (vá server.jar bằng hook, khung chung jarhook) ----
+PF=OUT+'/mods/petfix'; SRC='D:/game/_jf_work/modtool/petfix'
+if os.path.exists(PF): shutil.rmtree(PF)
+os.makedirs(PF)
+for f in ['PetFixPatch.exe','icon.png']: shutil.copy2(SRC+'/'+f, PF+'/'+f)
+open(PF+'/mod.ini','w',encoding='utf-8').write('''name=Fix pet
+desc=Server: both equipped pets appear (village and dungeon) and get their skills back (summon skill with normal cooldown, passive EXP bonus, auto-loot ON/OFF toggle in the pet panel). Close the server before Start.
+tag=Fix
+order=4
+version=1.0.6
+icon=icon.png
+hook=PetFixPatch.exe
+min_tool=1.3.1
+''')
+print('petfix mod ok')

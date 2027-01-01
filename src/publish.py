@@ -9,8 +9,13 @@ os.makedirs(REPO+'/tool',exist_ok=True); os.makedirs(REPO+'/mods',exist_ok=True)
 shutil.copy2(HERE+'/ModTool.exe',REPO+'/tool/ModTool.exe')
 for f in ['playbtn/PlayBtnPatch.cs','playbtn/make_icon_playbtn.py','src/ModTool.cs','app.ico','build.sh','package.py','publish.py','build_endb.py','make_icon.py']: shutil.copy2(os.path.join(HERE,f),REPO+'/src/'+os.path.basename(f))
 # nguồn mod invfix (để riêng thư mục vì trùng tên build.sh)
-for f in ['InvFixPatch.cs','build.sh','make_icon_invfix.py','src/org/jfzr/modfix/InvFix.java','src/modtool/invfix/Patcher.java']:
-    dst=REPO+'/src/invfix/'+f; os.makedirs(os.path.dirname(dst),exist_ok=True); shutil.copy2(HERE+'/invfix/'+f,dst)
+for sub,fl in [('invfix',['build.sh','make_icon_invfix.py','src/org/jfzr/modfix/InvFix.java','src/modtool/invfix/Patcher.java']),
+               ('petfix',['build.sh','make_icon_petfix.py','src/org/jfzr/modfix/PetFix.java','src/org/jfzr/protocol/PetFixWire.java','src/modtool/petfix/Patcher.java']),
+               ('jarhook',['build_hook.sh','HookRunner.cs','src/modtool/jarhook/JarHook.java'])]:
+    for f in fl:
+        dst=REPO+'/src/'+sub+'/'+f; os.makedirs(os.path.dirname(dst),exist_ok=True); shutil.copy2(HERE+'/'+sub+'/'+f,dst)
+old=REPO+'/src/invfix/InvFixPatch.cs'
+if os.path.exists(old): os.remove(old)   # đã thay bằng jarhook/HookRunner.cs
 mods=[]
 for mid in sorted(os.listdir(TOOL+'/mods')):
     d=TOOL+'/mods/'+mid
