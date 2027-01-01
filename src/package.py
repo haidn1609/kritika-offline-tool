@@ -106,3 +106,19 @@ hook=PlayBtnPatch.exe
 min_tool=1.3.1
 ''')
 print('playbtn mod ok')
+
+# ---- Mod 3: Fix expand inventory (vá server.jar bằng hook) ----
+IF=OUT+'/mods/invfix'; SRC='D:/game/_jf_work/modtool/invfix'
+if os.path.exists(IF): shutil.rmtree(IF)
+os.makedirs(IF)
+for f in ['InvFixPatch.exe','icon.png']: shutil.copy2(SRC+'/'+f, IF+'/'+f)
+open(IF+'/mod.ini','w',encoding='utf-8').write('''name=Fix expand inventory
+desc=Server: expanded inventory rows (level or cash) work immediately, and switching characters no longer shows another character's items. Close the server before Start.
+tag=Fix
+order=3
+version=1.0.0
+icon=icon.png
+hook=InvFixPatch.exe
+min_tool=1.3.1
+''')
+print('invfix mod ok')

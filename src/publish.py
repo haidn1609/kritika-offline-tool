@@ -8,6 +8,9 @@ notes=sys.argv[1] if len(sys.argv)>1 else ''
 os.makedirs(REPO+'/tool',exist_ok=True); os.makedirs(REPO+'/mods',exist_ok=True); os.makedirs(REPO+'/src',exist_ok=True)
 shutil.copy2(HERE+'/ModTool.exe',REPO+'/tool/ModTool.exe')
 for f in ['playbtn/PlayBtnPatch.cs','playbtn/make_icon_playbtn.py','src/ModTool.cs','app.ico','build.sh','package.py','publish.py','build_endb.py','make_icon.py']: shutil.copy2(os.path.join(HERE,f),REPO+'/src/'+os.path.basename(f))
+# nguồn mod invfix (để riêng thư mục vì trùng tên build.sh)
+for f in ['InvFixPatch.cs','build.sh','make_icon_invfix.py','src/org/jfzr/modfix/InvFix.java','src/modtool/invfix/Patcher.java']:
+    dst=REPO+'/src/invfix/'+f; os.makedirs(os.path.dirname(dst),exist_ok=True); shutil.copy2(HERE+'/invfix/'+f,dst)
 mods=[]
 for mid in sorted(os.listdir(TOOL+'/mods')):
     d=TOOL+'/mods/'+mid

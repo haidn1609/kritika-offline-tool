@@ -3,7 +3,7 @@
     "version": "1.3.1",
     "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/tool/ModTool.exe",
     "md5": "16ffbc364fec3cf7a5a9e586a9ea5d57",
-    "notes": "Fix: mods that patch the same file no longer conflict (install/remove in any order restores the exact original)."
+    "notes": "New mod: Fix expand inventory"
   },
   "mods": [
     {
@@ -18,6 +18,19 @@
       "md5": "786f2b5f79c1b70ba9195d1249977cfe",
       "size": 30183208,
       "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/engsub.png"
+    },
+    {
+      "id": "invfix",
+      "name": "Fix expand inventory",
+      "desc": "Server: expanded inventory rows (level or cash) work immediately, and switching characters no longer shows another character's items. Close the server before Start.",
+      "tag": "Fix",
+      "order": 3,
+      "version": "1.0.0",
+      "min_tool": "1.3.1",
+      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/invfix-1.0.0.zip",
+      "md5": "b0bf03dc207ba172d66aa5cb5ced25eb",
+      "size": 189611,
+      "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/invfix.png"
     },
     {
       "id": "playbtn",
