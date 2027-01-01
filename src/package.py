@@ -187,3 +187,19 @@ hook=AwkFixPatch.exe
 min_tool=1.3.1
 ''')
 print('awkfix mod ok')
+
+# ---- Mod 8: Fix tower reward (bảng tổng kết GRADED_REWARD của mê cung tháp RgSp, vá server.jar bằng hook) ----
+TW=OUT+'/mods/towerfix'; SRC='D:/game/_jf_work/modtool/towerfix'
+if os.path.exists(TW): shutil.rmtree(TW)
+os.makedirs(TW)
+for f in ['TowerFixPatch.exe','icon.png']: shutil.copy2(SRC+'/'+f, TW+'/'+f)
+open(TW+'/mod.ini','w',encoding='utf-8').write('''name=Fix tower reward
+desc=Server: after the boss of a Cogwheel tower labyrinth (e.g. Mad Girl's Labyrinth) the floor clear reward board now appears, the rewards are added to your inventory and you can leave the map again instead of being stuck. Close the server before Start.
+tag=Fix
+order=8
+version=1.0.1
+icon=icon.png
+hook=TowerFixPatch.exe
+min_tool=1.3.1
+''')
+print('towerfix mod ok')
