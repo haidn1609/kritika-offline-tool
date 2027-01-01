@@ -1,9 +1,9 @@
 {
   "tool": {
-    "version": "1.2.0",
+    "version": "1.3.0",
     "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/tool/ModTool.exe",
-    "md5": "618250529adbc9d5b3c15060aff3a2d4",
-    "notes": "Start applies enabled mods; progress bar; full online update"
+    "md5": "6e0fa9c6d7bba385f30e9beed05128be",
+    "notes": "New mod: Changer status play btn (launcher Play button shows Game running). Tool supports patcher mods."
   },
   "mods": [
     {
@@ -13,10 +13,24 @@
       "tag": "Mod",
       "order": 1,
       "version": "1.0.0",
+      "min_tool": "",
       "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/engsub-1.0.0.zip",
       "md5": "786f2b5f79c1b70ba9195d1249977cfe",
       "size": 30183208,
       "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/engsub.png"
+    },
+    {
+      "id": "playbtn",
+      "name": "Changer status play btn",
+      "desc": "Launcher: the Play button is disabled and shows \"Game running\" while JFZR.exe is running.",
+      "tag": "Launcher",
+      "order": 2,
+      "version": "1.0.0",
+      "min_tool": "1.3.0",
+      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/playbtn-1.0.0.zip",
+      "md5": "0ece62d7556e449d7f0c30f416b761dc",
+      "size": 449263,
+      "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/playbtn.png"
     }
   ],
   "removed": [],

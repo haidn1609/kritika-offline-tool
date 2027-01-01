@@ -76,8 +76,9 @@ namespace ModTool
     // ---------- Định nghĩa mod ----------
     class ModInfo
     {
-        public string Id, Dir, Name = "", Desc = "", Tag = "Mod", DbTarget = "", GameMd5 = "", GameVersion = "", Version = "0";
+        public string Id, Dir, Name = "", Desc = "", Tag = "Mod", DbTarget = "", GameMd5 = "", GameVersion = "", Version = "0", Hook = "", MinTool = "";
         public bool RemoteOnly; public string RemoteVersion = "", RemoteUrl = "", RemoteMd5 = ""; public long RemoteSize;
+        public bool TooNew { get { return MinTool.Length > 0 && Updater.Newer(MinTool, Updater.ToolVersion); } }
         public bool NeedsDownload { get { return RemoteOnly || (RemoteUrl.Length > 0 && Updater.Newer(RemoteVersion, Version)); } }
         public int Order = 100;
         public Image Icon;
@@ -108,6 +109,8 @@ namespace ModTool
                     case "game_md5": m.GameMd5 = v.ToLowerInvariant(); break;
                     case "game_version": m.GameVersion = v; break;
                     case "require": m.RequireFiles.Add(v); break;
+                    case "hook": m.Hook = v; break;          // exe trong thư mục mod, gọi: <hook> apply|revert|status "<game>"
+                    case "min_tool": m.MinTool = v; break;
                     case "icon":
                         var ip = Path.Combine(dir, v);
                         if (File.Exists(ip)) using (var fs = File.OpenRead(ip)) m.Icon = new Bitmap(Image.FromStream(fs));
@@ -167,7 +170,7 @@ namespace ModTool
     // ---------- Cập nhật online (manifest.json trên GitHub) ----------
     static class Updater
     {
-        public const string ToolVersion = "1.2.0";
+        public const string ToolVersion = "1.3.0";
         public const string DefaultManifest = "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/manifest.json";
         public static string ManifestUrl(string toolDir)
         {   // có thể ghi đè bằng update.ini (url=...) cạnh exe
@@ -386,8 +389,11 @@ namespace ModTool
             RunDb(game, m, "apply.sql", progress);
             // giữ lại bản sao để Roll Back đúng theo phiên bản đã cài, kể cả khi mod được cập nhật sau đó
             string pkg = Path.Combine(st, "pkg"); Directory.CreateDirectory(pkg);
+            if (m.Hook.Length > 0) { progress("Patching...", 92); RunHook(game, m, "apply"); }
             foreach (var fn in new[] { "mod.ini", "patches.txt", "rollback.sql" })
             { var sf = Path.Combine(m.Dir, fn); if (File.Exists(sf)) File.Copy(sf, Path.Combine(pkg, fn), true); }
+            foreach (var sf in Directory.GetFiles(m.Dir).Where(f => f.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)))
+                File.Copy(sf, Path.Combine(pkg, Path.GetFileName(sf)), true);   // để gỡ được kể cả khi mod đã bị xoá/cập nhật
             File.WriteAllText(Path.Combine(st, "applied.txt"), "version=" + m.Version + "\r\ndate=" + DateTime.Now.ToString("s") + "\r\n", Encoding.UTF8);
             progress("Done", 100);
         }
@@ -405,6 +411,7 @@ namespace ModTool
             if (!Directory.Exists(st)) throw new Exception("This mod has not been applied to this game folder.");
             var snap = ModInfo.Load(Path.Combine(st, "pkg"));
             if (snap != null) { snap.Id = m.Id; m = snap; }   // dùng đúng gói của phiên bản đã cài
+            if (m.Hook.Length > 0) { progress("Reverting patch...", 5); RunHook(game, m, "revert"); }
             RunDb(game, m, "rollback.sql", progress);
             ApplyPatches(game, m, false, null);
             string createdList = Path.Combine(st, "created.txt");
@@ -423,6 +430,27 @@ namespace ModTool
             }
             Directory.Delete(st, true);
             progress("Done", 100);
+        }
+
+        // Chạy chương trình vá của mod: <hook> apply|revert|status "<game>"
+        public static string RunHook(string game, ModInfo m, string cmd, bool throwOnError = true)
+        {
+            string exe = Path.Combine(m.Dir, m.Hook);
+            if (!File.Exists(exe)) { if (throwOnError) throw new Exception("Patcher not found: " + m.Hook); return ""; }
+            var psi = new ProcessStartInfo(exe, cmd + " \"" + game + "\"") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = m.Dir };
+            using (var pr = Process.Start(psi))
+            {
+                string o = pr.StandardOutput.ReadToEnd() + pr.StandardError.ReadToEnd(); pr.WaitForExit();
+                if (pr.ExitCode != 0 && throwOnError) throw new Exception(m.Name + ": " + o.Trim());
+                return o.Trim();
+            }
+        }
+        // Vá lại các mod hook đang cài (vd. sau khi mod khác thay file launcher). Bản vá tự bỏ qua nếu đã vá.
+        public static void ReapplyHooks(string game, IEnumerable<ModInfo> mods)
+        {
+            foreach (var m in mods)
+                if (m.Hook.Length > 0 && !m.RemoteOnly && IsApplied(game, m))
+                    try { RunHook(game, m, "apply"); } catch { }
         }
 
         static void RunDb(string game, ModInfo m, string script, Action<string, int> progress)
@@ -653,6 +681,7 @@ namespace ModTool
                         mods.Add(m); LoadRemoteIcon(m, Updater.Str(d, "icon"));
                     }
                     m.RemoteVersion = Updater.Str(d, "version"); m.RemoteUrl = Updater.Str(d, "url"); m.RemoteMd5 = Updater.Str(d, "md5");
+                    if (m.RemoteOnly) m.MinTool = Updater.Str(d, "min_tool");
                     long.TryParse(Updater.Str(d, "size"), out m.RemoteSize);
                 }
             mods = mods.OrderBy(x => x.Order).ThenBy(x => x.Name).ToList();
@@ -766,6 +795,7 @@ namespace ModTool
                     if (game != null && Installer.IsApplied(game, m)) Installer.Rollback(game, m, (s2, n) => p(m.Name + ": " + s2, n));
                     if (Directory.Exists(m.Dir)) Directory.Delete(m.Dir, true);
                 }
+                if (game != null) Installer.ReapplyHooks(game, LocalMods(td));
             }, tool ? null : "Update completed.", tool ? (Action)(() => UpdateTool(false)) : null);
         }
 
@@ -795,6 +825,15 @@ namespace ModTool
                 }));
             });
             th.IsBackground = true; th.Start();
+        }
+
+        // Đọc lại danh sách mod trên đĩa (dùng trong luồng nền)
+        static List<ModInfo> LocalMods(string toolDir)
+        {
+            var res = new List<ModInfo>(); string md = Path.Combine(toolDir, "mods");
+            if (Directory.Exists(md))
+                foreach (var d in Directory.GetDirectories(md)) { var nm = Path.GetFileName(d); if (nm.StartsWith(".") || nm.EndsWith(".new")) continue; var m = ModInfo.Load(d); if (m != null) res.Add(m); }
+            return res;
         }
 
         void LoadMods()
@@ -914,7 +953,7 @@ namespace ModTool
             foreach (var c in cards) if (Installer.IsApplied(Game, c.Mod)) c.Status = "Installed";
             foreach (var c in cards) c.Status2 = c.Mod.RemoteOnly ? "Download " + (c.Mod.RemoteSize > 0 ? Updater.Mb(c.Mod.RemoteSize) : "") : c.Mod.NeedsDownload ? "Update v" + c.Mod.RemoteVersion : "";
             var reap = ReapplyMods();
-            foreach (var c in cards) { if (removedMods.Contains(c.Mod)) c.Status2 = "Discontinued"; else if (reap.Contains(c.Mod)) c.Status2 = "Re-apply needed"; }
+            foreach (var c in cards) { if (removedMods.Contains(c.Mod)) c.Status2 = "Discontinued"; else if (c.Mod.TooNew) c.Status2 = "Needs tool v" + c.Mod.MinTool; else if (reap.Contains(c.Mod)) c.Status2 = "Re-apply needed"; }
             InvalidateCards(); RefreshBanner();
             string ver = "unknown";
             var m = current;
@@ -988,6 +1027,7 @@ namespace ModTool
             foreach (var m in mods)
             {
                 bool ap = !m.RemoteOnly && Installer.IsApplied(Game, m);
+                if (m.TooNew) continue;
                 if (m.Selected && !removedMods.Contains(m) && (!ap || m.NeedsDownload || Installer.AppliedVersion(Game, m) != m.Version)) res.Add(new Change { Mod = m });
                 else if (!m.Selected && ap) res.Add(new Change { Mod = m, Remove = true });
             }
@@ -1003,7 +1043,8 @@ namespace ModTool
             if (target.Count == 0) return;
             if (MessageBox.Show(this, "Restore the original game files for:\n\n" + string.Join("\n", target.Select(m => "• " + m.Name)), "Roll Back", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
             string game = Game;
-            RunBusy("Rolling back...", p => { foreach (var m in target) Installer.Rollback(game, m, (s, n) => p(m.Name + ": " + s, n)); }, "Original files restored.");
+            string td = toolDir;
+            RunBusy("Rolling back...", p => { foreach (var m in target) Installer.Rollback(game, m, (s, n) => p(m.Name + ": " + s, n)); Installer.ReapplyHooks(game, LocalMods(td)); }, "Original files restored.");
         }
 
         void StartGame()
@@ -1028,6 +1069,7 @@ namespace ModTool
                     if (tmp != null) m = Updater.SwapModPackage(td, m, tmp);
                     Installer.Apply(game, m, pp);
                 }
+                Installer.ReapplyHooks(game, LocalMods(td));
             }, "Done! Enabled mods have been applied.\nYou can now start the game from the launcher.");
         }
 

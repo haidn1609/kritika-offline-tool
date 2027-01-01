@@ -19,5 +19,6 @@ The tool checks this repository on start-up (`manifest.json`) and offers to inst
 
 ## Mods
 - **English Subtitles** v1.0.0 — English translation for game client, launcher, server and Cash Shop.
+- **Changer status play btn** v1.0.0 — Launcher: the Play button is disabled and shows "Game running" while JFZR.exe is running.
 
-Current tool version: **v1.2.0**
+Current tool version: **v1.3.0**

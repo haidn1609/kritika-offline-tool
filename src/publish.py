@@ -7,7 +7,7 @@ ver=re.search(r'ToolVersion = "([^"]+)"',open(os.path.join(HERE,'src/ModTool.cs'
 notes=sys.argv[1] if len(sys.argv)>1 else ''
 os.makedirs(REPO+'/tool',exist_ok=True); os.makedirs(REPO+'/mods',exist_ok=True); os.makedirs(REPO+'/src',exist_ok=True)
 shutil.copy2(HERE+'/ModTool.exe',REPO+'/tool/ModTool.exe')
-for f in ['src/ModTool.cs','app.ico','build.sh','package.py','publish.py','build_endb.py','make_icon.py']: shutil.copy2(os.path.join(HERE,f),REPO+'/src/'+os.path.basename(f))
+for f in ['playbtn/PlayBtnPatch.cs','playbtn/make_icon_playbtn.py','src/ModTool.cs','app.ico','build.sh','package.py','publish.py','build_endb.py','make_icon.py']: shutil.copy2(os.path.join(HERE,f),REPO+'/src/'+os.path.basename(f))
 mods=[]
 for mid in sorted(os.listdir(TOOL+'/mods')):
     d=TOOL+'/mods/'+mid
@@ -24,7 +24,7 @@ for mid in sorted(os.listdir(TOOL+'/mods')):
     icon=ini.get('icon','')
     if icon: shutil.copy2(d+'/'+icon,f'{REPO}/mods/{mid}.png')
     mods.append({'id':mid,'name':ini.get('name',mid),'desc':ini.get('desc',''),'tag':ini.get('tag','Mod'),'order':int(ini.get('order','100')),
-                 'version':mv,'url':RAW+f'mods/{mid}-{mv}.zip','md5':md5(zp),'size':os.path.getsize(zp),'icon':RAW+f'mods/{mid}.png' if icon else ''})
+                 'version':mv,'min_tool':ini.get('min_tool',''),'url':RAW+f'mods/{mid}-{mv}.zip','md5':md5(zp),'size':os.path.getsize(zp),'icon':RAW+f'mods/{mid}.png' if icon else ''})
 # removed.txt: mỗi dòng 1 id mod đã ngừng phát hành -> tool sẽ gỡ khỏi game và xoá
 rem=[l.strip() for l in open(HERE+'/removed.txt',encoding='utf-8')] if os.path.exists(HERE+'/removed.txt') else []
 shutil.copy2(TOOL+'/README.txt',REPO+'/tool/README.txt')

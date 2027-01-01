@@ -88,3 +88,19 @@ Requires Windows 10/11 (.NET Framework 4.x is built in).
 ''')
 tot=sum(os.path.getsize(os.path.join(d,f)) for d,_,fs in os.walk(OUT) for f in fs)
 print(len(items),'files; tool size %.1f MB'%(tot/1e6))
+
+# ---- Mod 2: Changer status play btn (vá launcher bằng hook) ----
+PB=OUT+'/mods/playbtn'; SRC='D:/game/_jf_work/modtool/playbtn'
+if os.path.exists(PB): shutil.rmtree(PB)
+os.makedirs(PB)
+for f in ['PlayBtnPatch.exe','dnlib.dll','icon.png']: shutil.copy2(SRC+'/'+f, PB+'/'+f)
+open(PB+'/mod.ini','w',encoding='utf-8').write('''name=Changer status play btn
+desc=Launcher: the Play button is disabled and shows "Game running" while JFZR.exe is running.
+tag=Launcher
+order=2
+version=1.0.0
+icon=icon.png
+hook=PlayBtnPatch.exe
+min_tool=1.3.0
+''')
+print('playbtn mod ok')
