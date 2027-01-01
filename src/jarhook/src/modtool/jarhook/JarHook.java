@@ -121,8 +121,17 @@ public final class JarHook {
          // jar đã bị mod khác vá thêm: chỉ trả lại class của mod này
          Map<String, byte[]> repl = new LinkedHashMap<>();
          Path ent = state.resolve("entries");
+         // duyệt theo các class đã lưu lúc vá (bản mod cũ có thể vá ít/khác class so với bản hiện tại)
+         List<String> saved = new java.util.ArrayList<>();
+         if (Files.isDirectory(ent)) {
+            try (var w = Files.walk(ent)) {
+               w.filter(f -> f.toString().endsWith(".orig"))
+                  .forEach(f -> { String r = ent.relativize(f).toString().replace('\\', '/'); saved.add(r.substring(0, r.length() - 5)); });
+            }
+         }
+         if (saved.isEmpty()) saved.addAll(patches.keySet());
          try (ZipFile z = new ZipFile(jar.toFile())) {
-            for (String e : patches.keySet()) {
+            for (String e : saved) {
                Path o = ent.resolve(e + ".orig"), n = ent.resolve(e + ".new");
                if (!Files.exists(o) || !Files.exists(n)) {
                   throw new IllegalStateException("Missing saved original for " + e);

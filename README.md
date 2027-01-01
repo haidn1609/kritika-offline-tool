@@ -18,6 +18,7 @@ The tool checks this repository on start-up (`manifest.json`) and offers to inst
 3. Run `python publish.py "release notes"`, then commit and push.
 
 ## Mods
+- **Cogwheel's Gear Labyrinth** v1.0.3 — Server: adds the "Cogwheel's Gear Labyrinth" channel (Lv 15+). Switching to it takes you to the Neverway camp with its own maps, NPCs and unlock quests. Close the server before Start.
 - **English Subtitles** v1.0.1 — English translation for game client, launcher, server and Cash Shop.
 - **Fix expand inventory** v1.0.1 — Server: expanded inventory rows (level or cash) work immediately, and switching characters no longer shows another character's items. Close the server before Start.
 - **Fix pet** v1.0.6 — Server: both equipped pets appear (village and dungeon) and get their skills back (summon skill with normal cooldown, passive EXP bonus, auto-loot ON/OFF toggle in the pet panel). Close the server before Start.

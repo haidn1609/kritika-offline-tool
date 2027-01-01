@@ -139,3 +139,19 @@ hook=PetFixPatch.exe
 min_tool=1.3.1
 ''')
 print('petfix mod ok')
+
+# ---- Mod 5: Cogwheel's Gear Labyrinth (kênh Type11 -> trại Neverway, vá server.jar bằng hook) ----
+CW=OUT+'/mods/cogwheel'; SRC='D:/game/_jf_work/modtool/cogwheel'
+if os.path.exists(CW): shutil.rmtree(CW)
+os.makedirs(CW)
+for f in ['CogwheelPatch.exe','icon.png']: shutil.copy2(SRC+'/'+f, CW+'/'+f)
+open(CW+'/mod.ini','w',encoding='utf-8').write('''name=Cogwheel's Gear Labyrinth
+desc=Server: adds the "Cogwheel's Gear Labyrinth" channel (Lv 15+). Switching to it takes you to the Neverway camp with its own maps, NPCs and unlock quests. Close the server before Start.
+tag=Mod
+order=5
+version=1.0.3
+icon=icon.png
+hook=CogwheelPatch.exe
+min_tool=1.3.1
+''')
+print('cogwheel mod ok')
