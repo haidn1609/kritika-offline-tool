@@ -18,6 +18,7 @@ The tool checks this repository on start-up (`manifest.json`) and offers to inst
 3. Run `python publish.py "release notes"`, then commit and push.
 
 ## Mods
+- **Fix class changer** v1.0.1 — Server: the class change training quests now run for every class (Swordswoman, Reaper and Prodigy trainers no longer freeze) - the trainer's demonstration NPCs are allowed to spawn. Close the server before Start.
 - **Cogwheel's Gear Labyrinth** v1.0.3 — Server: adds the "Cogwheel's Gear Labyrinth" channel (Lv 15+). Switching to it takes you to the Neverway camp with its own maps, NPCs and unlock quests. Close the server before Start.
 - **English Subtitles** v1.0.1 — English translation for game client, launcher, server and Cash Shop.
 - **Fix expand inventory** v1.0.1 — Server: expanded inventory rows (level or cash) work immediately, and switching characters no longer shows another character's items. Close the server before Start.

@@ -155,3 +155,19 @@ hook=CogwheelPatch.exe
 min_tool=1.3.1
 ''')
 print('cogwheel mod ok')
+
+# ---- Mod 6: Fix class changer (cho phép NPC minh hoạ SummonMonster ở màn luyện đổi class, vá server.jar bằng hook) ----
+CF=OUT+'/mods/classfix'; SRC='D:/game/_jf_work/modtool/classfix'
+if os.path.exists(CF): shutil.rmtree(CF)
+os.makedirs(CF)
+for f in ['ClassFixPatch.exe','icon.png']: shutil.copy2(SRC+'/'+f, CF+'/'+f)
+open(CF+'/mod.ini','w',encoding='utf-8').write('''name=Fix class changer
+desc=Server: the class change training quests now run for every class (Swordswoman, Reaper and Prodigy trainers no longer freeze) - the trainer's demonstration NPCs are allowed to spawn. Close the server before Start.
+tag=Fix
+order=6
+version=1.0.1
+icon=icon.png
+hook=ClassFixPatch.exe
+min_tool=1.3.1
+''')
+print('classfix mod ok')

@@ -12,6 +12,7 @@ for f in ['playbtn/PlayBtnPatch.cs','playbtn/make_icon_playbtn.py','src/ModTool.
 for sub,fl in [('invfix',['build.sh','make_icon_invfix.py','src/org/jfzr/modfix/InvFix.java','src/modtool/invfix/Patcher.java']),
                ('petfix',['build.sh','make_icon_petfix.py','src/org/jfzr/modfix/PetFix.java','src/org/jfzr/protocol/PetFixWire.java','src/modtool/petfix/Patcher.java']),
                ('cogwheel',['build.sh','src/org/jfzr/modfix/CogFix.java','src/modtool/cogwheel/Patcher.java']),
+               ('classfix',['build.sh','make_icon_classfix.py','src/org/jfzr/modfix/ClassFix.java','src/modtool/classfix/Patcher.java']),
                ('jarhook',['build_hook.sh','HookRunner.cs','src/modtool/jarhook/JarHook.java'])]:
     for f in fl:
         dst=REPO+'/src/'+sub+'/'+f; os.makedirs(os.path.dirname(dst),exist_ok=True); shutil.copy2(HERE+'/'+sub+'/'+f,dst)
