@@ -20,6 +20,7 @@ The tool checks this repository on start-up (`manifest.json`) and offers to inst
 ## Mods
 - **Fix awk** v1.0.2 — Server: the "Approach the NPC" button of the "Awakening quest available!" popup now teleports you to Tuval in Opportunity Bay, and the Awakening / Second Awakening skills unlock right after the final quest is turned in (no relog needed). Close the server before Start.
 - **Fix add skill point awk** v1.0.1 — Server + client: you can put Awakening points into both paths of an Awakening skill (the other path is no longer locked with an X). Close the server and the game before Start.
+- **Fix open card** v1.0.1 — Server: the "Use Results" board after opening a card pack now shows the cards you drew instead of empty slots (cards that can be redrawn were missing from the board). The cards you get do not change. Close the server before Start.
 - **Fix class changer** v1.0.1 — Server: the class change training quests now run for every class (Swordswoman, Reaper and Prodigy trainers no longer freeze) - the trainer's demonstration NPCs are allowed to spawn. Close the server before Start.
 - **Cogwheel's Gear Labyrinth** v1.0.4 — Server: adds the "Cogwheel's Gear Labyrinth" channel (Lv 15+). Switching to it takes you to the Neverway camp with its own maps, NPCs and unlock quests. Close the server before Start.
 - **English Subtitles** v1.0.1 — English translation for game client, launcher, server and Cash Shop.

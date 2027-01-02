@@ -251,3 +251,19 @@ hook=QuestFixPatch.exe
 min_tool=1.3.1
 ''')
 print('questfix mod ok')
+
+# ---- Mod 12: Fix open card (bảng "Use Results" khi mở gói thẻ hiện cả thẻ redraw, vá server.jar bằng hook) ----
+CD=OUT+'/mods/cardfix'; SRC='D:/game/_jf_work/modtool/cardfix'
+if os.path.exists(CD): shutil.rmtree(CD)
+os.makedirs(CD)
+for f in ['CardFixPatch.exe','icon.png']: shutil.copy2(SRC+'/'+f, CD+'/'+f)
+open(CD+'/mod.ini','w',encoding='utf-8').write('''name=Fix open card
+desc=Server: the "Use Results" board after opening a card pack now shows the cards you drew instead of empty slots (cards that can be redrawn were missing from the board). The cards you get do not change. Close the server before Start.
+tag=Fix
+order=12
+version=1.0.1
+icon=icon.png
+hook=CardFixPatch.exe
+min_tool=1.3.1
+''')
+print('cardfix mod ok')
