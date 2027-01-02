@@ -20,6 +20,7 @@ for sub,fl in [('invfix',['build.sh','make_icon_invfix.py','src/org/jfzr/modfix/
                ('questfix',['build.sh','make_icon_questfix.py','src/org/jfzr/modfix/QuestFix.java','src/modtool/questfix/Patcher.java']),
                ('cardfix',['build.sh','src/org/jfzr/data/dao/CardFix.java','src/modtool/cardfix/Patcher.java']),
                ('trainfix',['build.sh','src/org/jfzr/modfix/TrainFix.java','src/modtool/trainfix/Patcher.java']),
+               ('essfix',['build.sh','src/org/jfzr/data/dao/EssFix.java','src/modtool/essfix/Patcher.java']),
                ('jarhook',['build_hook.sh','HookRunner.cs','src/modtool/jarhook/JarHook.java'])]:
     for f in fl:
         dst=REPO+'/src/'+sub+'/'+f; os.makedirs(os.path.dirname(dst),exist_ok=True); shutil.copy2(HERE+'/'+sub+'/'+f,dst)

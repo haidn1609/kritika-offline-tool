@@ -85,6 +85,19 @@
       "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/engsub.png"
     },
     {
+      "id": "essfix",
+      "name": "Fix essence",
+      "desc": "Server: Apply Essence now puts the essence into the equipment slot (it used to fail with \"The enchant orb does not match the equipment\"), and opening many essence choice boxes at once (e.g. 9) no longer fails. Close the server before Start.",
+      "tag": "Fix",
+      "order": 15,
+      "version": "1.0.3",
+      "min_tool": "1.3.1",
+      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/essfix-1.0.3.zip",
+      "md5": "3cbf20cbd92efc45481e285bef42ab18",
+      "size": 466859,
+      "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/essfix.png"
+    },
+    {
       "id": "impfix",
       "name": "Fix use imprint item",
       "desc": "Server: Imprint Coins and imprint scrolls can be used from the inventory again (coins are added to your imprint coin count, scrolls give an imprint). Fixes \"This consumable's special use flow is not supported yet\". Close the server before Start.",

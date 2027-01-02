@@ -283,3 +283,35 @@ hook=TrainFixPatch.exe
 min_tool=1.3.1
 ''')
 print('trainfix mod ok')
+
+# ---- Mod 14: Fix buff/debuff (trả Both::BuffSystem::AddBuff cho RequestAddBuff, vá server.jar bằng hook) ----
+CD=OUT+'/mods/bufffix'; SRC='D:/game/_jf_work/modtool/bufffix'
+if os.path.exists(CD): shutil.rmtree(CD)
+os.makedirs(CD)
+for f in ['BuffFixPatch.exe','icon.png']: shutil.copy2(SRC+'/'+f, CD+'/'+f)
+open(CD+'/mod.ini','w',encoding='utf-8').write('''name=Fix buff/debuff
+desc=Server: buffs and debuffs now apply again - from skills, transform, mount, items, equipment passives and monster attacks (the server never confirmed the client's buff requests). Close the server before Start.
+tag=Fix
+order=14
+version=1.0.2
+icon=icon.png
+hook=BuffFixPatch.exe
+min_tool=1.3.1
+''')
+print('bufffix mod ok')
+
+# ---- Mod 15: Fix essence (khảm essence qua RequestEnchant + mở nhiều hộp chọn essence, vá server.jar bằng hook) ----
+CD=OUT+'/mods/essfix'; SRC='D:/game/_jf_work/modtool/essfix'
+if os.path.exists(CD): shutil.rmtree(CD)
+os.makedirs(CD)
+for f in ['EssFixPatch.exe','icon.png']: shutil.copy2(SRC+'/'+f, CD+'/'+f)
+open(CD+'/mod.ini','w',encoding='utf-8').write('''name=Fix essence
+desc=Server: Apply Essence now puts the essence into the equipment slot (it used to fail with "The enchant orb does not match the equipment"), and opening many essence choice boxes at once (e.g. 9) no longer fails. Close the server before Start.
+tag=Fix
+order=15
+version=1.0.3
+icon=icon.png
+hook=EssFixPatch.exe
+min_tool=1.3.1
+''')
+print('essfix mod ok')
