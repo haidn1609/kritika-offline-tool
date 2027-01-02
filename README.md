@@ -27,6 +27,7 @@ The tool checks this repository on start-up (`manifest.json`) and offers to inst
 - **Fix expand inventory** v1.0.2 — Server: expanded inventory rows (level or cash) work immediately, and switching characters no longer shows another character's items, and the Costume tab holds all 5 pages (320 slots, no more "Inventory is full" while it still has free slots). Close the server before Start.
 - **Fix pet** v1.0.6 — Server: both equipped pets appear (village and dungeon) and get their skills back (summon skill with normal cooldown, passive EXP bonus, auto-loot ON/OFF toggle in the pet panel). Close the server before Start.
 - **Changer status play btn** v1.0.1 — Launcher: the Play button is disabled and shows "Game running" while JFZR.exe is running.
+- **Fix crash main quest** v1.0.1 — Server: the game no longer crashes when a quest (e.g. batch completing main quests) rewards more than 2,147,483,647 EXP with a high EXP rate. Only the EXP number shown in the report is capped; the real EXP is still granted. Close the server before Start.
 - **Fix tower reward** v1.0.1 — Server: after the boss of a Cogwheel tower labyrinth (e.g. Mad Girl's Labyrinth) the floor clear reward board now appears, the rewards are added to your inventory and you can leave the map again instead of being stuck. Close the server before Start.
 
 Current tool version: **v1.3.1**

@@ -124,6 +124,19 @@
       "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/playbtn.png"
     },
     {
+      "id": "questfix",
+      "name": "Fix crash main quest",
+      "desc": "Server: the game no longer crashes when a quest (e.g. batch completing main quests) rewards more than 2,147,483,647 EXP with a high EXP rate. Only the EXP number shown in the report is capped; the real EXP is still granted. Close the server before Start.",
+      "tag": "Fix",
+      "order": 11,
+      "version": "1.0.1",
+      "min_tool": "1.3.1",
+      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/questfix-1.0.1.zip",
+      "md5": "bb6020fbe39e08ba81c9c96afa6bc642",
+      "size": 189172,
+      "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/questfix.png"
+    },
+    {
       "id": "towerfix",
       "name": "Fix tower reward",
       "desc": "Server: after the boss of a Cogwheel tower labyrinth (e.g. Mad Girl's Labyrinth) the floor clear reward board now appears, the rewards are added to your inventory and you can leave the map again instead of being stuck. Close the server before Start.",

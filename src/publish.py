@@ -17,6 +17,7 @@ for sub,fl in [('invfix',['build.sh','make_icon_invfix.py','src/org/jfzr/modfix/
                ('towerfix',['build.sh','make_icon_towerfix.py','src/org/jfzr/protocol/TowerFix.java','src/modtool/towerfix/Patcher.java']),
                ('awkpoint',['build.sh','make_icon_awkpoint.py','src/org/jfzr/modfix/AwkPoint.java','src/modtool/awkpoint/Patcher.java']),
                ('impfix',['build.sh','src/org/jfzr/feature/ImpFix.java','src/modtool/impfix/Patcher.java']),
+               ('questfix',['build.sh','make_icon_questfix.py','src/org/jfzr/modfix/QuestFix.java','src/modtool/questfix/Patcher.java']),
                ('jarhook',['build_hook.sh','HookRunner.cs','src/modtool/jarhook/JarHook.java'])]:
     for f in fl:
         dst=REPO+'/src/'+sub+'/'+f; os.makedirs(os.path.dirname(dst),exist_ok=True); shutil.copy2(HERE+'/'+sub+'/'+f,dst)

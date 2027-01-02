@@ -235,3 +235,19 @@ hook=ImpFixPatch.exe
 min_tool=1.3.1
 ''')
 print('impfix mod ok')
+
+# ---- Mod 11: Fix crash main quest (kẹp EXP trong báo cáo ExpReportData < 2^31 để client không văng, vá server.jar bằng hook) ----
+QF=OUT+'/mods/questfix'; SRC='D:/game/_jf_work/modtool/questfix'
+if os.path.exists(QF): shutil.rmtree(QF)
+os.makedirs(QF)
+for f in ['QuestFixPatch.exe','icon.png']: shutil.copy2(SRC+'/'+f, QF+'/'+f)
+open(QF+'/mod.ini','w',encoding='utf-8').write('''name=Fix crash main quest
+desc=Server: the game no longer crashes when a quest (e.g. batch completing main quests) rewards more than 2,147,483,647 EXP with a high EXP rate. Only the EXP number shown in the report is capped; the real EXP is still granted. Close the server before Start.
+tag=Fix
+order=11
+version=1.0.1
+icon=icon.png
+hook=QuestFixPatch.exe
+min_tool=1.3.1
+''')
+print('questfix mod ok')
