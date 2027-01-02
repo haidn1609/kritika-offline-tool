@@ -161,6 +161,19 @@
       "md5": "8a8c6728edbef141452d459462a12861",
       "size": 200139,
       "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/towerfix.png"
+    },
+    {
+      "id": "trainfix",
+      "name": "Fix training",
+      "desc": "Server: in the Training Grounds, Summon Monster now spawns the monster picked in the Monster List, Clear Monsters removes them, and Reset Training Grounds works. Close the server before Start.",
+      "tag": "Fix",
+      "order": 13,
+      "version": "1.0.1",
+      "min_tool": "1.3.1",
+      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/trainfix-1.0.1.zip",
+      "md5": "637af4022ccf9cd274538da283ac4ed4",
+      "size": 376037,
+      "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/trainfix.png"
     }
   ],
   "removed": [],

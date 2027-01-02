@@ -30,5 +30,6 @@ The tool checks this repository on start-up (`manifest.json`) and offers to inst
 - **Changer status play btn** v1.0.1 — Launcher: the Play button is disabled and shows "Game running" while JFZR.exe is running.
 - **Fix crash main quest** v1.0.1 — Server: the game no longer crashes when a quest (e.g. batch completing main quests) rewards more than 2,147,483,647 EXP with a high EXP rate. Only the EXP number shown in the report is capped; the real EXP is still granted. Close the server before Start.
 - **Fix tower reward** v1.0.1 — Server: after the boss of a Cogwheel tower labyrinth (e.g. Mad Girl's Labyrinth) the floor clear reward board now appears, the rewards are added to your inventory and you can leave the map again instead of being stuck. Close the server before Start.
+- **Fix training** v1.0.1 — Server: in the Training Grounds, Summon Monster now spawns the monster picked in the Monster List, Clear Monsters removes them, and Reset Training Grounds works. Close the server before Start.
 
 Current tool version: **v1.3.1**

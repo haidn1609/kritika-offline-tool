@@ -267,3 +267,19 @@ hook=CardFixPatch.exe
 min_tool=1.3.1
 ''')
 print('cardfix mod ok')
+
+# ---- Mod 13: Fix training (Summon Monster / Clear Monsters / Reset Training Grounds trong bãi tập, vá server.jar bằng hook) ----
+CD=OUT+'/mods/trainfix'; SRC='D:/game/_jf_work/modtool/trainfix'
+if os.path.exists(CD): shutil.rmtree(CD)
+os.makedirs(CD)
+for f in ['TrainFixPatch.exe','icon.png']: shutil.copy2(SRC+'/'+f, CD+'/'+f)
+open(CD+'/mod.ini','w',encoding='utf-8').write('''name=Fix training
+desc=Server: in the Training Grounds, Summon Monster now spawns the monster picked in the Monster List, Clear Monsters removes them, and Reset Training Grounds works. Close the server before Start.
+tag=Fix
+order=13
+version=1.0.1
+icon=icon.png
+hook=TrainFixPatch.exe
+min_tool=1.3.1
+''')
+print('trainfix mod ok')
