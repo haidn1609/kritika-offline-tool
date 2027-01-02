@@ -114,10 +114,10 @@ if os.path.exists(IF): shutil.rmtree(IF)
 os.makedirs(IF)
 for f in ['InvFixPatch.exe','icon.png']: shutil.copy2(SRC+'/'+f, IF+'/'+f)
 open(IF+'/mod.ini','w',encoding='utf-8').write('''name=Fix expand inventory
-desc=Server: expanded inventory rows (level or cash) work immediately, and switching characters no longer shows another character's items. Close the server before Start.
+desc=Server: expanded inventory rows (level or cash) work immediately, and switching characters no longer shows another character's items, and the Costume tab holds all 5 pages (320 slots, no more "Inventory is full" while it still has free slots). Close the server before Start.
 tag=Fix
 order=3
-version=1.0.1
+version=1.0.2
 icon=icon.png
 hook=InvFixPatch.exe
 min_tool=1.3.1

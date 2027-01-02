@@ -61,14 +61,14 @@
     {
       "id": "invfix",
       "name": "Fix expand inventory",
-      "desc": "Server: expanded inventory rows (level or cash) work immediately, and switching characters no longer shows another character's items. Close the server before Start.",
+      "desc": "Server: expanded inventory rows (level or cash) work immediately, and switching characters no longer shows another character's items, and the Costume tab holds all 5 pages (320 slots, no more \"Inventory is full\" while it still has free slots). Close the server before Start.",
       "tag": "Fix",
       "order": 3,
-      "version": "1.0.1",
+      "version": "1.0.2",
       "min_tool": "1.3.1",
-      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/invfix-1.0.1.zip",
-      "md5": "5b9a8f416948f75d1e57d567575565ee",
-      "size": 192393,
+      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/invfix-1.0.2.zip",
+      "md5": "8d38180f2c9d81c77ddad650291a5915",
+      "size": 193596,
       "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/invfix.png"
     },
     {

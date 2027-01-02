@@ -38,6 +38,18 @@ public final class InvFix {
    }
 
    /** Thay cho ctx.sendPacket(session, bảng 63012) trong vòng lặp SelectPlayer. */
+   /** Tab Costume (AVATAR_TAB = 4): client luôn mở sẵn 5 trang x 64 ô, server gốc cố định 32 -> báo đầy sai. */
+   public static final int AVATAR_CAPACITY = 5 * 64;
+
+   public static boolean avatarTab(int tab) {
+      return tab == 4;
+   }
+
+   /** Sức chứa tab Costume (không phụ thuộc cấp độ hay số lần mở rộng). */
+   public static int slots(Connection c, long characterId) {
+      return AVATAR_CAPACITY;
+   }
+
    public static void selectTable(GameContext ctx, Session s, Packet p) {
       try {
          if (p.opcode() == TABLE_OPCODE && s.characterId() > 0) {

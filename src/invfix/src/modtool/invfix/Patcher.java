@@ -9,6 +9,10 @@ import modtool.jarhook.JarHook;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FrameNode;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -22,6 +26,7 @@ public final class Patcher {
       new JarHook(FIXN + ".class")
          .patch("org/jfzr/handler/GameHandler.class", Patcher::patchGameHandler)
          .patch("org/jfzr/protocol/InventoryCapacitySync.class", Patcher::patchSync)
+         .patch("org/jfzr/data/dao/InventoryCapacityDao.class", Patcher::patchCapacity)
          .main(a);
    }
 
@@ -78,4 +83,33 @@ public final class Patcher {
       return write(cn);
    }
 
+
+   /** InventoryCapacityDao.capacity(conn, id, tab): đầu hàm -> if (InvFix.avatarTab(tab)) return InvFix.slots(conn, id) (= 320); */
+   static byte[] patchCapacity(byte[] b) {
+      ClassNode cn = node(b);
+      int hits = 0;
+      for (MethodNode m : cn.methods) {
+         if (!m.name.equals("capacity") || !m.desc.equals("(Ljava/sql/Connection;JI)I") || (m.access & Opcodes.ACC_STATIC) == 0) {
+            continue;
+         }
+         InsnList r = new InsnList();
+         LabelNode skip = new LabelNode();
+         r.add(new VarInsnNode(Opcodes.ILOAD, 3));
+         r.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FIXN, "avatarTab", "(I)Z", false));
+         r.add(new JumpInsnNode(Opcodes.IFEQ, skip));
+         r.add(new VarInsnNode(Opcodes.ALOAD, 0));
+         r.add(new VarInsnNode(Opcodes.LLOAD, 1));
+         r.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FIXN, "slots", "(Ljava/sql/Connection;J)I", false));
+         r.add(new InsnNode(Opcodes.IRETURN));
+         r.add(skip);
+         r.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+         m.instructions.insert(r);
+         m.maxStack = Math.max(m.maxStack, 3);
+         hits++;
+      }
+      if (hits != 1) {
+         throw new IllegalStateException("InventoryCapacityDao.capacity not found");
+      }
+      return write(cn);
+   }
 }
