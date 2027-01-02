@@ -203,3 +203,19 @@ hook=TowerFixPatch.exe
 min_tool=1.3.1
 ''')
 print('towerfix mod ok')
+
+# ---- Mod 9: Fix add skill point awk (cho cộng điểm cả 2 nhánh thức tỉnh: vá server.jar + SkillPopup.swf bằng hook) ----
+AP=OUT+'/mods/awkpoint'; SRC='D:/game/_jf_work/modtool/awkpoint'
+if os.path.exists(AP): shutil.rmtree(AP)
+os.makedirs(AP)
+for f in ['AwkPointPatch.exe','icon.png']: shutil.copy2(SRC+'/'+f, AP+'/'+f)
+open(AP+'/mod.ini','w',encoding='utf-8').write('''name=Fix add skill point awk
+desc=Server + client: you can put Awakening points into both paths of an Awakening skill (the other path is no longer locked with an X). Close the server and the game before Start.
+tag=Fix
+order=9
+version=1.0.1
+icon=icon.png
+hook=AwkPointPatch.exe
+min_tool=1.3.1
+''')
+print('awkpoint mod ok')

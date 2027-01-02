@@ -20,6 +20,19 @@
       "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/awkfix.png"
     },
     {
+      "id": "awkpoint",
+      "name": "Fix add skill point awk",
+      "desc": "Server + client: you can put Awakening points into both paths of an Awakening skill (the other path is no longer locked with an X). Close the server and the game before Start.",
+      "tag": "Fix",
+      "order": 9,
+      "version": "1.0.1",
+      "min_tool": "1.3.1",
+      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/awkpoint-1.0.1.zip",
+      "md5": "08c826340707ece3adc217b30920e8f0",
+      "size": 193390,
+      "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/awkpoint.png"
+    },
+    {
       "id": "classfix",
       "name": "Fix class changer",
       "desc": "Server: the class change training quests now run for every class (Swordswoman, Reaper and Prodigy trainers no longer freeze) - the trainer's demonstration NPCs are allowed to spawn. Close the server before Start.",
