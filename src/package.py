@@ -149,7 +149,7 @@ open(CW+'/mod.ini','w',encoding='utf-8').write('''name=Cogwheel's Gear Labyrinth
 desc=Server: adds the "Cogwheel's Gear Labyrinth" channel (Lv 15+). Switching to it takes you to the Neverway camp with its own maps, NPCs and unlock quests. Close the server before Start.
 tag=Mod
 order=5
-version=1.0.3
+version=1.0.4
 icon=icon.png
 hook=CogwheelPatch.exe
 min_tool=1.3.1
@@ -219,3 +219,19 @@ hook=AwkPointPatch.exe
 min_tool=1.3.1
 ''')
 print('awkpoint mod ok')
+
+# ---- Mod 10: Fix use imprint item (Imprint Coin + scroll imprint dùng được, vá server.jar bằng hook) ----
+IF=OUT+'/mods/impfix'; SRC='D:/game/_jf_work/modtool/impfix'
+if os.path.exists(IF): shutil.rmtree(IF)
+os.makedirs(IF)
+for f in ['ImpFixPatch.exe','icon.png']: shutil.copy2(SRC+'/'+f, IF+'/'+f)
+open(IF+'/mod.ini','w',encoding='utf-8').write('''name=Fix use imprint item
+desc=Server: Imprint Coins and imprint scrolls can be used from the inventory again (coins are added to your imprint coin count, scrolls give an imprint). Fixes "This consumable's special use flow is not supported yet". Close the server before Start.
+tag=Fix
+order=10
+version=1.0.1
+icon=icon.png
+hook=ImpFixPatch.exe
+min_tool=1.3.1
+''')
+print('impfix mod ok')

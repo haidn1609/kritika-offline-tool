@@ -92,7 +92,7 @@ public final class CogFix {
 
    /** Đầu switchChannelResult (kết nối game mới): đặt làng cho mọi nhân vật của tài khoản theo channel đã chọn. */
    public static void onResult(GameContext ctx, Session s) {
-      restore(s);
+      restore(ctx, s);
       try {
          if (ctx == null || s == null || s.account() == null || s.account().isBlank()) {
             return;
@@ -120,7 +120,7 @@ public final class CogFix {
    }
 
    /** Đầu switchChannelResult: kết nối mới sau khi đổi channel trong game -> gắn lại nhân vật đang chơi. */
-   private static void restore(Session s) {
+   private static void restore(GameContext ctx, Session s) {
       try {
          if (s == null || s.account() == null || s.characterId() > 0) {
             return;
@@ -128,6 +128,12 @@ public final class CogFix {
          Integer cid = PLAYER.remove(s.account());
          if (cid != null) {
             s.characterId(cid);
+            // Gắn lại cả accountId như SelectPlayer; thiếu nó Roster.owner báo "character not selected"
+            // (dùng scroll imprint, chế tạo imprint, thưởng Knights... đều hỏng sau khi đổi kênh).
+            CharacterDao.Character ch = ctx.characters().findById(cid);
+            if (ch != null) {
+               s.accountId(ch.accountId());
+            }
             System.out.println("[cogwheel] SwitchChannel reconnect account=" + s.account() + " char=" + cid + " channel=" + CHANNEL.get(s.account()));
          }
       } catch (Throwable t) {

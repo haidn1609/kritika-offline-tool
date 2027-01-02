@@ -51,11 +51,11 @@
       "desc": "Server: adds the \"Cogwheel's Gear Labyrinth\" channel (Lv 15+). Switching to it takes you to the Neverway camp with its own maps, NPCs and unlock quests. Close the server before Start.",
       "tag": "Mod",
       "order": 5,
-      "version": "1.0.3",
+      "version": "1.0.4",
       "min_tool": "1.3.1",
-      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/cogwheel-1.0.3.zip",
-      "md5": "ee9553afcc330d35beeb6fd66543fef8",
-      "size": 543216,
+      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/cogwheel-1.0.4.zip",
+      "md5": "38b7d49e4e1b52981b1e8fcb59255c48",
+      "size": 543260,
       "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/cogwheel.png"
     },
     {
@@ -70,6 +70,19 @@
       "md5": "0a45a1eca6def10ba7f3485d4f452efe",
       "size": 30181207,
       "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/engsub.png"
+    },
+    {
+      "id": "impfix",
+      "name": "Fix use imprint item",
+      "desc": "Server: Imprint Coins and imprint scrolls can be used from the inventory again (coins are added to your imprint coin count, scrolls give an imprint). Fixes \"This consumable's special use flow is not supported yet\". Close the server before Start.",
+      "tag": "Fix",
+      "order": 10,
+      "version": "1.0.1",
+      "min_tool": "1.3.1",
+      "url": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/impfix-1.0.1.zip",
+      "md5": "559a2318659d212cb6570a33fa899ee3",
+      "size": 571429,
+      "icon": "https://raw.githubusercontent.com/haidn1609/kritika-offline-tool/main/mods/impfix.png"
     },
     {
       "id": "invfix",
